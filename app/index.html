@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEGARA — National Statistics Explorer</title>
+<meta name="description" content="Real national statistics for 30 countries: GDP, population, life expectancy, inflation, unemployment and more, from the World Bank World Development Indicators, 2014–2023.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark">N</span>
+      <span class="brand-text"><strong>NEGARA</strong><span class="brand-sub">National Statistics Explorer</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#/">Dashboard</a>
+      <a href="#/rankings">Rankings</a>
+      <a href="#/compare">Compare</a>
+      <a href="#/about">About</a>
+    </nav>
+    <div class="search-wrap">
+      <label class="visually-hidden" for="site-search">Search countries</label>
+      <input id="site-search" type="search" placeholder="Search a country…" autocomplete="off" aria-expanded="false">
+      <div id="search-results" class="search-results" role="listbox" aria-label="Country matches"></div>
+    </div>
+  </div>
+</header>
+<main id="view" class="view" aria-live="polite"></main>
+<footer class="site-footer">
+  <p><strong>NEGARA</strong> — an original statistics explorer. Data: World Bank,
+  World Development Indicators (CC BY-4.0), 2014–2023, bundled with the site.
+  No network requests. <a href="#/about">Sources &amp; method</a></p>
+</footer>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
