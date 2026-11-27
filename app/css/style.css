@@ -1,20 +1,26 @@
 /* NEGARA — National Statistics Explorer. One stylesheet: layout, cards,
    tables, charts, and the phone layout. System fonts only; no webfonts,
-   no network. Palette: warm paper, deep navy ink, teal data, amber accent. */
+   no network. Identity v2 "Meridian Atlas": warm parchment, deep pine ink,
+   vermilion accent, gold highlights, teal data. The hero carries a contour
+   ring motif (pure CSS gradients, no images). */
 :root {
-  --paper: #f7f5f0;
-  --card: #ffffff;
-  --ink: #10233a;
-  --ink-soft: #1e3a56;
-  --muted: #5b6b7c;
-  --line: #e3e0d8;
-  --line-strong: #cfccc2;
-  --teal: #0e7c7b;
-  --teal-dark: #0a5e5d;
+  --paper: #f5f0e6;
+  --card: #fffdf8;
+  --ink: #1c2b26;
+  --ink-soft: #2c463c;
+  --muted: #66756d;
+  --line: #e4ddcc;
+  --line-strong: #cfc6ae;
+  --teal: #0f766e;
+  --teal-dark: #0b5e58;
+  --verm: #e8490f;
+  --verm-dark: #c93a08;
+  --gold: #e9a319;
   --amber: #d97706;
-  --navy: #10233a;
+  --navy: #0d3b2e;
+  --pine: #0d3b2e;
   --radius: 12px;
-  --shadow: 0 1px 2px rgba(16, 35, 58, 0.06), 0 4px 16px rgba(16, 35, 58, 0.05);
+  --shadow: 0 1px 2px rgba(28, 43, 38, 0.07), 0 4px 16px rgba(28, 43, 38, 0.05);
 }
 
 * { box-sizing: border-box; }
@@ -48,9 +54,10 @@ a:hover { text-decoration: underline; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
 .brand:hover { text-decoration: none; }
 .brand-mark {
-  width: 38px; height: 38px; border-radius: 9px; background: var(--navy);
+  width: 38px; height: 38px; border-radius: 9px; background: var(--verm);
   color: #fff; display: grid; place-items: center;
   font-weight: 800; font-size: 1.25rem; letter-spacing: 0;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-text strong { font-size: 1.15rem; letter-spacing: 0.14em; }
@@ -86,39 +93,47 @@ a:hover { text-decoration: underline; }
 .search-region { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
 
 /* ---- main layout ---- */
-.view { max-width: 1080px; margin: 0 auto; padding: 20px 20px 8px; }
+.view { max-width: 1080px; margin: 0 auto; padding: 16px 20px 8px; }
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  box-shadow: var(--shadow); padding: 22px 24px; margin-bottom: 20px;
+  box-shadow: var(--shadow); padding: 16px 22px; margin-bottom: 16px;
 }
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
 .card-head h2 { margin-bottom: 2px; }
 .btn {
-  display: inline-block; background: var(--teal); color: #fff; font-weight: 700;
+  display: inline-block; background: var(--verm); color: #fff; font-weight: 700;
   padding: 9px 16px; border-radius: 9px; white-space: nowrap;
 }
-.btn:hover { background: var(--teal-dark); text-decoration: none; }
+.btn:hover { background: var(--verm-dark); text-decoration: none; }
 .crumbs { color: var(--muted); font-size: 0.9rem; margin: 2px 0 12px; }
 
-/* ---- hero ---- */
+/* ---- hero: compact band, copy left, four stats right ---- */
 .hero {
-  background: var(--navy); color: #fff; border-radius: var(--radius);
-  padding: 30px 28px 26px; margin-bottom: 20px;
-  background-image: linear-gradient(115deg, #10233a 0%, #14324f 55%, #0e4a48 100%);
+  background: var(--pine); color: #fff; border-radius: var(--radius);
+  padding: 14px 26px; margin-bottom: 14px;
+  background-image:
+    repeating-radial-gradient(circle at 92% -30%, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 30px),
+    repeating-radial-gradient(circle at 78% 130%, rgba(233, 163, 25, 0.14) 0 1px, transparent 1px 34px),
+    linear-gradient(115deg, #0d3b2e 0%, #14532d 55%, #0e4a48 100%);
 }
+.hero-band { display: flex; gap: 28px; align-items: center; }
+.hero-copy { flex: 1 1 54%; min-width: 0; }
+.hero-copy .eyebrow { margin-bottom: 6px; }
+.hero h1 { font-size: 1.85rem; margin-bottom: 4px; }
+.lede { color: #d7e2ec; max-width: 560px; font-size: 0.95rem; margin-bottom: 0; }
 .eyebrow {
-  color: #9fd3d2; font-size: 0.78rem; font-weight: 700;
+  color: var(--gold); font-size: 0.78rem; font-weight: 700;
   letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;
 }
-.hero h1 { font-size: 2.4rem; margin-bottom: 8px; }
-.lede { color: #d7e2ec; max-width: 640px; font-size: 1.05rem; margin-bottom: 20px; }
-.hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; border-top: 1px solid rgba(255, 255, 255, 0.18); padding-top: 18px; }
+.hero-stats { flex: 1 1 46%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; border-left: 1px solid rgba(255, 255, 255, 0.22); padding: 4px 0 4px 24px; }
 .hero-stat { display: flex; flex-direction: column; gap: 2px; }
-.hero-num { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.hero-label { color: #a9c0d4; font-size: 0.82rem; }
+.hero-num { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.hero-label { color: #b9d2c6; font-size: 0.74rem; line-height: 1.3; }
 
 /* ---- explorer / featured ---- */
-.explorer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.explorer-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 28px; }
+.explorer-grid h3 { font-size: 1rem; margin: 0 0 8px; }
+.explorer-grid .source { margin-top: 8px; }
 .select-label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
 select {
   font: inherit; padding: 8px 10px; border: 1px solid var(--line-strong);
@@ -172,7 +187,7 @@ select {
 .chart .bar-value { fill: var(--ink-soft); font-size: 11px; font-weight: 700; font-family: inherit; }
 .chart .chart-last { font-size: 12px; font-weight: 800; font-family: inherit; }
 .chart .chart-empty { fill: var(--muted); font-size: 14px; font-family: inherit; }
-.hbar-row { display: grid; grid-template-columns: 22px 150px 1fr 110px; gap: 10px; align-items: center; padding: 5px 0; }
+.hbar-row { display: grid; grid-template-columns: 22px 140px 1fr 104px; gap: 10px; align-items: center; padding: 3px 0; }
 .hbar-rank { color: var(--muted); font-weight: 700; font-size: 0.85rem; text-align: right; }
 .hbar-label { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hbar-track { height: 14px; background: #ece9e1; border-radius: 7px; overflow: hidden; }
@@ -190,7 +205,7 @@ select {
 }
 .tab:hover { border-color: var(--teal); }
 .tab.on { background: var(--navy); border-color: var(--navy); color: #fff; }
-.compare-controls { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
+.compare-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 .compare-controls .select-label { flex: 1 1 160px; }
 
 /* ---- tables ---- */
@@ -213,19 +228,24 @@ select {
 /* ---- phone ---- */
 @media (max-width: 760px) {
   h1 { font-size: 1.7rem; }
-  .hero h1 { font-size: 1.9rem; }
+  .hero h1 { font-size: 1.6rem; }
   .header-inner { gap: 12px; }
   .site-nav { order: 3; width: 100%; margin-left: 0; }
   .search-wrap { flex: 1 1 160px; }
-  .hero { padding: 22px 20px; }
-  .hero-stats { grid-template-columns: 1fr 1fr; }
+  .hero { padding: 18px 20px; }
+  .hero-band { flex-direction: column; align-items: stretch; gap: 12px; }
+  .hero-stats { grid-template-columns: repeat(4, 1fr); gap: 8px; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.22); padding: 12px 0 0; }
+  .hero-num { font-size: 1.05rem; }
+  .hero-label { font-size: 0.66rem; }
   .explorer-grid { grid-template-columns: 1fr; }
   .featured-grid { grid-template-columns: 1fr 1fr; }
   .country-grid { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: 1fr 1fr; }
-  .card { padding: 18px 16px; }
+  .card { padding: 14px 16px; }
+  .explorer-grid h3 { margin-bottom: 6px; }
+  .legend { margin-bottom: 8px; }
   .view { padding: 14px 12px 4px; }
-  .hbar-row { grid-template-columns: 18px 108px 1fr 86px; gap: 7px; }
+  .hbar-row { grid-template-columns: 18px 104px 1fr 84px; gap: 7px; padding: 2px 0; }
   .hbar-value { font-size: 0.8rem; }
   .bar-col { width: 110px; }
   .mini-bar { min-width: 70px; }
