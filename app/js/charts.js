@@ -1,8 +1,9 @@
 // Hand-rolled SVG charts for NEGARA. No chart library: the site's first load
 // stays small and every chart is crisp when the screenshots are shrunk.
+// Palette v2 "Meridian Atlas": teal data, vermilion accent, gold, blue.
 import { fmtCompact } from './format.js';
 
-const PALETTE = ['#0E7C7B', '#D97706', '#10233A', '#7C3AED', '#B45309', '#0369A1'];
+const PALETTE = ['#0F766E', '#E8490F', '#E9A319', '#1D4ED8', '#7C3AED', '#0E7490'];
 
 // Escape text that goes into an SVG attribute or element.
 function esc(s) {
@@ -61,6 +62,7 @@ export function lineChart(seriesList, { width = 760, height = 300, yLabel = '' }
   for (let yr = y0; yr <= y1; yr += 1) {
     out += `<text x="${x(yr)}" y="${height - 8}" text-anchor="middle" class="axis">${yr}</text>`;
   }
+  const lastLabels = [];
   seriesList.forEach((s, si) => {
     const color = s.color || PALETTE[si % PALETTE.length];
     const pts = s.points.filter((p) => p.value !== null && p.value !== undefined);
@@ -82,9 +84,24 @@ export function lineChart(seriesList, { width = 760, height = 300, yLabel = '' }
     }
     const last = pts[pts.length - 1];
     if (last) {
-      out += `<text x="${Math.min(x(last.year) + 8, width - padR - 70)}" y="${Math.max(y(last.value) - 8, padT + 10)}" class="chart-last" fill="${color}">${esc(fmtCompact(last.value))}</text>`;
+      lastLabels.push({
+        x: Math.min(x(last.year) + 8, width - padR - 70),
+        y: Math.max(y(last.value) - 8, padT + 10),
+        text: fmtCompact(last.value),
+        color,
+      });
     }
   });
+  // Last-value labels share one x when the series end in the same year, so
+  // spread them apart vertically when two would overlap (compare view: the
+  // Japan and Indonesia labels sat on each other at short chart heights).
+  lastLabels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < lastLabels.length; i += 1) {
+    if (lastLabels[i].y - lastLabels[i - 1].y < 14) lastLabels[i].y = lastLabels[i - 1].y + 14;
+  }
+  for (const l of lastLabels) {
+    out += `<text x="${l.x}" y="${l.y}" class="chart-last" fill="${l.color}">${esc(l.text)}</text>`;
+  }
   out += '</svg>';
   return out;
 }
