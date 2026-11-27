@@ -30,14 +30,24 @@ export function renderHome(data, params, root) {
   const leader = ranked[0];
   const featured = data.byCode.IDN;
   const feat = (k) => latestOf(featured.series[k]);
+  // Top 5 by the same indicator, 2014 vs 2023, for the "then and now" bars:
+  // teal = 2014, vermilion = 2023 (groupedBars colours by value position).
+  const thenNow = ranked.slice(0, 5).map((r) => ({
+    label: r.country.name,
+    values: [
+      latestOf(r.country.series[key].filter((p) => p.year <= 2014)).value,
+      latestOf(r.country.series[key].filter((p) => p.year <= 2023)).value,
+    ],
+  }));
 
   root.innerHTML = `
-  <section class="hero">
-    <p class="eyebrow">World Bank · World Development Indicators · 2014–2023</p>
-    <h1>Every country, in numbers.</h1>
-    <p class="lede">Real national statistics for 30 countries — GDP, population, health,
-      prices, work, connectivity and climate — each figure sourced and dated,
-      ready to explore, compare and rank.</p>
+  <section class="hero hero-band">
+    <div class="hero-copy">
+      <p class="eyebrow">World Bank · World Development Indicators · 2014–2023</p>
+      <h1>Every country, in numbers.</h1>
+      <p class="lede">Real national statistics for 30 countries — GDP, population, health,
+        prices, work, connectivity and climate — each figure sourced and dated.</p>
+    </div>
     <div class="hero-stats">
       <div class="hero-stat"><span class="hero-num">${fmtCompact(totals.gdp, '$')}</span><span class="hero-label">combined GDP, 2023</span></div>
       <div class="hero-stat"><span class="hero-num">${fmtCompact(totals.pop)}</span><span class="hero-label">people covered, 2023</span></div>
@@ -50,7 +60,7 @@ export function renderHome(data, params, root) {
     <div class="card-head">
       <div>
         <h2>Explore an indicator</h2>
-        <p class="muted">Top 10 countries, and the leader's decade in one chart.</p>
+        <p class="muted">Top 10 countries, the leader's decade, and how the top five moved since 2014.</p>
       </div>
       <label class="select-label">Indicator
         <select id="explorer-indicator" data-action="explorer-indicator">
@@ -61,19 +71,22 @@ export function renderHome(data, params, root) {
     <div class="explorer-grid">
       <div>
         <h3>Top 10 · ${esc(ind.label)} (${ind.unit}), 2023</h3>
-        ${hbarList(ranked.map((r) => ({
+        ${hbarList(ranked.map((r, i) => ({
           label: r.country.name,
           value: r.value,
           display: `${ind.format(r.value)} · ${r.year}`,
+          color: i === 0 ? '#E8490F' : '#0F766E',
         })))}
-        <p class="source">Source: World Bank WDI · values as published for each country</p>
       </div>
       <div>
         <h3>${esc(leader.country.name)} · ${esc(ind.label)}, 2014–2023</h3>
-        ${lineChart([{ label: leader.country.name, points: leader.country.series[key] }], { yLabel: ind.label })}
-        <p class="source">Source: World Bank WDI · ${esc(ind.label)} (${esc(ind.unit)})</p>
+        ${lineChart([{ label: leader.country.name, points: leader.country.series[key] }], { yLabel: ind.label, height: 160 })}
+        <h3>Top 5 · ${esc(ind.label)} then and now</h3>
+        <div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:#0F766E"></span>2014</span><span class="legend-item"><span class="legend-swatch" style="background:#E8490F"></span>2023</span></div>
+        ${groupedBars(thenNow, { yLabel: ind.label, height: 140 })}
       </div>
     </div>
+    <p class="source">Source: World Bank WDI · ${esc(ind.label)} (${esc(ind.unit)}) · values as published for each country</p>
   </section>
 
   <section class="card featured">
@@ -175,7 +188,7 @@ export function renderCountry(data, params, root) {
       label: r.country.name,
       value: r.value,
       display: `${INDICATOR_MAP.gdppc.format(r.value)} · ${r.year}`,
-      color: r.country.code === country.code ? '#D97706' : undefined,
+      color: r.country.code === country.code ? '#E8490F' : undefined,
     })))}
     ${sourceLine(2023)}
   </section>`;
@@ -222,11 +235,11 @@ export function renderCompare(data, params, root) {
           </select>
         </label>`).join('')}
     </div>
-    <div class="legend">${picked.map((c, i) => `<span class="legend-item"><span class="legend-swatch" style="background:${['#0E7C7B', '#D97706', '#10233A', '#7C3AED'][i]}"></span>${esc(c.name)}</span>`).join('')}</div>
+    <div class="legend">${picked.map((c, i) => `<span class="legend-item"><span class="legend-swatch" style="background:${['#0F766E', '#E8490F', '#E9A319', '#1D4ED8'][i]}"></span>${esc(c.name)}</span>`).join('')}</div>
     <h3>Latest value · ${esc(ind.label)} (${esc(ind.unit)})</h3>
-    ${groupedBars(barGroups, { yLabel: ind.label, height: 260 })}
+    ${groupedBars(barGroups, { yLabel: ind.label, height: 120 })}
     <h3>Trend · ${esc(ind.label)}, 2014–2023</h3>
-    ${lineChart(picked.map((c) => ({ label: c.name, points: c.series[key] })), { yLabel: ind.label })}
+    ${lineChart(picked.map((c) => ({ label: c.name, points: c.series[key] })), { yLabel: ind.label, height: 145 })}
     ${sourceLine(2023)}
   </section>
 
