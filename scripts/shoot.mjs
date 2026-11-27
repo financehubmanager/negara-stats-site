@@ -99,6 +99,23 @@ try {
       if (m.overflowX) failures.push('cover: horizontal overflow');
     }
 
+    if (shot.name === '2-country.jpg') {
+      const m = await page.evaluate(() => {
+        const chart = document.querySelector('.card .chart');
+        const tabs = document.querySelector('.tabs');
+        return {
+          trendBottom: chart ? Math.round(chart.getBoundingClientRect().bottom) : null,
+          trendTop: chart ? Math.round(chart.getBoundingClientRect().top) : null,
+          tabsBottom: tabs ? Math.round(tabs.getBoundingClientRect().bottom) : null,
+          overflowX: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+      console.log('MEASURE country', JSON.stringify(m));
+      if (m.trendBottom !== null && m.trendBottom > 720) failures.push(`country: trend chart bottom ${m.trendBottom} > 720`);
+      if (m.trendTop !== null && m.trendTop > 720) failures.push('country: trend chart starts below the fold');
+      if (m.overflowX) failures.push('country: horizontal overflow');
+    }
+
     if (shot.name === '3-compare.jpg') {
       const m = await page.evaluate(() => {
         const charts = [...document.querySelectorAll('.card .chart')];
