@@ -73,15 +73,15 @@ export function regionsOf(data) {
   return seen;
 }
 
-// Region chip colours: one muted colour per World Bank region.
+// Region chip colours: one distinct colour per World Bank region (v2 palette).
 export const REGION_COLORS = {
-  'East Asia & Pacific': '#0E7C7B',
-  'North America': '#10233A',
-  'Europe & Central Asia': '#7C3AED',
-  'South Asia': '#B45309',
-  'Latin America & Caribbean': '#D97706',
-  'Middle East & North Africa': '#9D2C2C',
-  'Sub-Saharan Africa': '#2F6B2F',
+  'East Asia & Pacific': '#0F766E',
+  'North America': '#14532D',
+  'Europe & Central Asia': '#1D4ED8',
+  'South Asia': '#D97706',
+  'Latin America & Caribbean': '#E8490F',
+  'Middle East & North Africa': '#7C3AED',
+  'Sub-Saharan Africa': '#15803D',
 };
 
 export function regionColor(region) {
