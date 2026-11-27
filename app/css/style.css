@@ -42,6 +42,8 @@ a { color: var(--teal-dark); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .muted { color: var(--muted); }
 .source { color: var(--muted); font-size: 0.8rem; margin: 0.9em 0 0; }
+.insight { font-size: 0.85rem; color: var(--ink-soft); margin: 8px 0 0; }
+.insight strong { color: var(--ink); }
 .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -128,7 +130,7 @@ a:hover { text-decoration: underline; }
 .hero-stats { flex: 1 1 46%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; border-left: 1px solid rgba(255, 255, 255, 0.22); padding: 4px 0 4px 24px; }
 .hero-stat { display: flex; flex-direction: column; gap: 2px; }
 .hero-num { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.hero-label { color: #b9d2c6; font-size: 0.74rem; line-height: 1.3; }
+.hero-label { color: #b9d2c6; font-size: 0.74rem; line-height: 1.3; white-space: nowrap; }
 
 /* ---- explorer / featured ---- */
 .explorer-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 28px; }
@@ -166,15 +168,15 @@ select {
 }
 
 /* ---- stat cards ---- */
-.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 12px; }
 .stat-card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  box-shadow: var(--shadow); padding: 16px 18px; display: flex; flex-direction: column; gap: 2px;
+  box-shadow: var(--shadow); padding: 12px 18px; display: flex; flex-direction: column; gap: 2px;
 }
 .stat-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .stat-num { font-size: 1.65rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .stat-meta { font-size: 0.82rem; color: var(--muted); }
-.country-head { margin-bottom: 20px; }
+.country-head { margin-bottom: 12px; }
 .country-intro { color: var(--ink-soft); margin: 0; max-width: 640px; }
 .country-title { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
 .country-title h1 { margin: 0; }
@@ -184,10 +186,10 @@ select {
 .chart { width: 100%; height: auto; display: block; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .axis { fill: var(--muted); font-size: 11px; font-family: inherit; }
-.chart .bar-value { fill: var(--ink-soft); font-size: 11px; font-weight: 700; font-family: inherit; }
+.chart .bar-value { fill: var(--ink-soft); font-size: 12px; font-weight: 700; font-family: inherit; }
 .chart .chart-last { font-size: 12px; font-weight: 800; font-family: inherit; }
 .chart .chart-empty { fill: var(--muted); font-size: 14px; font-family: inherit; }
-.hbar-row { display: grid; grid-template-columns: 22px 140px 1fr 104px; gap: 10px; align-items: center; padding: 3px 0; }
+.hbar-row { display: grid; grid-template-columns: 22px 140px 1fr 104px; gap: 10px; align-items: center; padding: 2px 0; }
 .hbar-rank { color: var(--muted); font-weight: 700; font-size: 0.85rem; text-align: right; }
 .hbar-label { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hbar-track { height: 14px; background: #ece9e1; border-radius: 7px; overflow: hidden; }
@@ -245,8 +247,10 @@ select {
   .explorer-grid h3 { margin-bottom: 6px; }
   .legend { margin-bottom: 8px; }
   .view { padding: 14px 12px 4px; }
-  .hbar-row { grid-template-columns: 18px 104px 1fr 84px; gap: 7px; padding: 2px 0; }
-  .hbar-value { font-size: 0.8rem; }
+  .hbar-row { grid-template-columns: 18px 106px 1fr 84px; gap: 7px; padding: 2px 0; }
+  .hbar-label { font-size: 0.82rem; }
+  .hbar-value { font-size: 0.75rem; }
+  .insight { display: none; }
   .bar-col { width: 110px; }
   .mini-bar { min-width: 70px; }
   .stat-num { font-size: 1.35rem; }
