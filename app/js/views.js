@@ -3,7 +3,7 @@
 // controls; every figure carries its source and year.
 import { INDICATORS, INDICATOR_MAP, latestOf, rankBy, regionsOf, regionColor, worldTotals } from './data.js';
 import { fmtChange, fmtCompact, fmtInt, changePct } from './format.js';
-import { lineChart, hbarList, groupedBars } from './charts.js';
+import { lineChart, hbarList, groupedBars, barScale } from './charts.js';
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -17,8 +17,8 @@ function chip(country) {
   return `<span class="code-chip" style="--chip:${regionColor(country.region)}">${country.code}</span>`;
 }
 
-function sourceLine(year) {
-  return `<p class="source">Source: World Bank, World Development Indicators (CC BY-4.0)${year ? ` · latest ${year}` : ''}</p>`;
+function sourceLine(year, extra) {
+  return `<p class="source">Source: World Bank, World Development Indicators (CC BY-4.0)${year ? ` · latest ${year}` : ''}${extra ? ` · ${extra}` : ''}</p>`;
 }
 
 // ---------------------------------------------------------------- home ----
@@ -40,6 +40,16 @@ export function renderHome(data, params, root) {
     ],
   }));
 
+  // Fastest-growing economies of the decade (real WDI figures, computed
+  // from the same series the charts use): a decision-useful answer at a
+  // glance, not a decorative number.
+  const movers = data.countries
+    .map((c) => ({ name: c.name, chg: changePct(c.series.gdp) }))
+    .filter((m) => m.chg !== null)
+    .sort((a, b) => b.chg - a.chg)
+    .slice(0, 3);
+  const topScale = barScale(ranked.map((r) => r.value));
+
   root.innerHTML = `
   <section class="hero hero-band">
     <div class="hero-copy">
@@ -49,10 +59,10 @@ export function renderHome(data, params, root) {
         prices, work, connectivity and climate — each figure sourced and dated.</p>
     </div>
     <div class="hero-stats">
-      <div class="hero-stat"><span class="hero-num">${fmtCompact(totals.gdp, '$')}</span><span class="hero-label">combined GDP, 2023</span></div>
-      <div class="hero-stat"><span class="hero-num">${fmtCompact(totals.pop)}</span><span class="hero-label">people covered, 2023</span></div>
-      <div class="hero-stat"><span class="hero-num">${totals.lifeAvg ? totals.lifeAvg.toFixed(1) + ' yrs' : '—'}</span><span class="hero-label">average life expectancy</span></div>
-      <div class="hero-stat"><span class="hero-num">${totals.countries}</span><span class="hero-label">countries · 10 indicators</span></div>
+      <div class="hero-stat"><span class="hero-num">${fmtCompact(totals.gdp, '$')}</span><span class="hero-label">combined GDP 2023</span></div>
+      <div class="hero-stat"><span class="hero-num">${fmtCompact(totals.pop)}</span><span class="hero-label">population 2023</span></div>
+      <div class="hero-stat"><span class="hero-num">${totals.lifeAvg ? totals.lifeAvg.toFixed(1) + ' yrs' : '—'}</span><span class="hero-label">life expectancy</span></div>
+      <div class="hero-stat"><span class="hero-num">${totals.countries}</span><span class="hero-label">countries covered</span></div>
     </div>
   </section>
 
@@ -80,13 +90,14 @@ export function renderHome(data, params, root) {
       </div>
       <div>
         <h3>${esc(leader.country.name)} · ${esc(ind.label)}, 2014–2023</h3>
-        ${lineChart([{ label: leader.country.name, points: leader.country.series[key] }], { yLabel: ind.label, height: 160 })}
+        ${lineChart([{ label: leader.country.name, points: leader.country.series[key] }], { yLabel: ind.label, height: 135 })}
         <h3>Top 5 · ${esc(ind.label)} then and now</h3>
         <div class="legend"><span class="legend-item"><span class="legend-swatch" style="background:#0F766E"></span>2014</span><span class="legend-item"><span class="legend-swatch" style="background:#E8490F"></span>2023</span></div>
-        ${groupedBars(thenNow, { yLabel: ind.label, height: 140 })}
+        ${groupedBars(thenNow, { yLabel: ind.label, height: 120 })}
       </div>
     </div>
-    <p class="source">Source: World Bank WDI · ${esc(ind.label)} (${esc(ind.unit)}) · values as published for each country</p>
+    <p class="insight">Fastest GDP growth, 2014–2023: ${movers.map((m) => `<strong>${esc(m.name)}</strong> ${fmtChange(m.chg)}`).join(' · ')}</p>
+    <p class="source">Source: World Bank WDI · ${esc(ind.label)} (${esc(ind.unit)}) · values as published for each country${topScale.sqrt ? ' · bars use a square-root scale so smaller economies stay visible' : ''}</p>
   </section>
 
   <section class="card featured">
@@ -142,8 +153,15 @@ export function renderCountry(data, params, root) {
   <nav class="crumbs"><a href="#/">Dashboard</a> / <span>${esc(country.name)}</span></nav>
   <section class="country-head card">
     <div class="country-title">${chip(country)}<div><h1>${esc(country.name)}</h1><p class="muted">${esc(country.region)} · World Bank WDI, 2014–2023</p></div></div>
-    <p class="country-intro">Key figures below are the latest published value for each indicator;
-      the trend chart and the table show the full decade.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Trend · ${esc(tabInd.label)}</h2><p class="muted">${esc(tabInd.unit)} · 2014–2023 · Source: World Bank WDI</p></div></div>
+    <div class="tabs" role="tablist">
+      ${INDICATORS.map((i) => `<button type="button" role="tab" aria-selected="${i.key === tab}" class="tab${i.key === tab ? ' on' : ''}" data-tab="${i.key}">${esc(i.label)}</button>`).join('')}
+    </div>
+    ${lineChart([{ label: country.name, points: country.series[tab] }], { yLabel: tabInd.label, height: 200 })}
+    <p class="source">Missing years are gaps in the line: the World Bank published no value for ${esc(country.name)} in those years.</p>
   </section>
 
   <section class="stat-grid">
@@ -157,15 +175,6 @@ export function renderCountry(data, params, root) {
         <span class="stat-meta">${l.year ? `latest ${l.year}` : 'not published'} · 10-yr ${fmtChange(chg)}</span>
       </div>`;
     }).join('')}
-  </section>
-
-  <section class="card">
-    <div class="card-head"><div><h2>Trend · ${esc(tabInd.label)}</h2><p class="muted">${esc(tabInd.unit)} · 2014–2023 · Source: World Bank WDI</p></div></div>
-    <div class="tabs" role="tablist">
-      ${INDICATORS.map((i) => `<button type="button" role="tab" aria-selected="${i.key === tab}" class="tab${i.key === tab ? ' on' : ''}" data-tab="${i.key}">${esc(i.label)}</button>`).join('')}
-    </div>
-    ${lineChart([{ label: country.name, points: country.series[tab] }], { yLabel: tabInd.label })}
-    <p class="source">Missing years are gaps in the line: the World Bank published no value for ${esc(country.name)} in those years.</p>
   </section>
 
   <section class="card">
@@ -217,6 +226,9 @@ export function renderCompare(data, params, root) {
     label: c.name,
     values: [latestOf(c.series[key].filter((p) => p.year <= latestYear)).value],
   }));
+  const barNote = barScale(barGroups.flatMap((g) => g.values)).sqrt
+    ? 'bars use a square-root scale so smaller economies stay visible'
+    : '';
 
   root.innerHTML = `
   <section class="card">
@@ -240,7 +252,7 @@ export function renderCompare(data, params, root) {
     ${groupedBars(barGroups, { yLabel: ind.label, height: 120 })}
     <h3>Trend · ${esc(ind.label)}, 2014–2023</h3>
     ${lineChart(picked.map((c) => ({ label: c.name, points: c.series[key] })), { yLabel: ind.label, height: 145 })}
-    ${sourceLine(2023)}
+    ${sourceLine(2023, barNote)}
   </section>
 
   <section class="card">
