@@ -1,0 +1,98 @@
+{
+ "slug": "best-national-statistics-site-20261126-0539",
+ "verdict": "ITERASI LAGI",
+ "win_rate": 0.0,
+ "n_calls": 2,
+ "total_tokens": 13011,
+ "duels": [
+  [
+   "OLD",
+   {
+    "x": "NEW",
+    "y": "OLD",
+    "calls": [
+     {
+      "order": [
+       "NEW",
+       "OLD"
+      ],
+      "winner": "OLD",
+      "margin": 1,
+      "deciding_criterion": 5,
+      "per_criterion": [
+       {
+        "criterion": 1,
+        "winner": "tie",
+        "note": "Both entries provide an identical, fully functional statistics explorer with real data and charts."
+       },
+       {
+        "criterion": 2,
+        "winner": "tie",
+        "note": "The content, data sources, and indicators are identical in both entries."
+       },
+       {
+        "criterion": 3,
+        "winner": "tie",
+        "note": "Navigation, layout, and mobile responsiveness are identical."
+       },
+       {
+        "criterion": 4,
+        "winner": "tie",
+        "note": "The visual design, color palette, and chart styles are identical."
+       },
+       {
+        "criterion": 5,
+        "winner": "B",
+        "note": "Entry B has a slightly smaller first load size (18367 vs 18390 bytes gzip)."
+       }
+      ],
+      "reason": "Both entries are identical in features and design, but Entry B is slightly more optimized, resulting in a smaller first load size.",
+      "tokens": 6381
+     },
+     {
+      "order": [
+       "OLD",
+       "NEW"
+      ],
+      "winner": "OLD",
+      "margin": 1,
+      "deciding_criterion": 5,
+      "per_criterion": [
+       {
+        "criterion": 1,
+        "winner": "tie",
+        "note": "Both entries show an identical, fully functional statistics explorer with real data and charts."
+       },
+       {
+        "criterion": 2,
+        "winner": "tie",
+        "note": "Both provide the same specific World Bank data and useful comparative features."
+       },
+       {
+        "criterion": 3,
+        "winner": "tie",
+        "note": "Both feature the same clear navigation and responsive layout."
+       },
+       {
+        "criterion": 4,
+        "winner": "tie",
+        "note": "Both share the same original design, color palette, and chart styling."
+       },
+       {
+        "criterion": 5,
+        "winner": "A",
+        "note": "Entry A has a slightly smaller first-load size (18367 bytes vs 18390 bytes gzip)."
+       }
+      ],
+      "reason": "The entries are identical in features and design, but Entry A is slightly more optimized with a smaller total file size.",
+      "tokens": 6630
+     }
+    ],
+    "avg_margin": -1.0,
+    "winner": "OLD",
+    "n_calls": 2,
+    "total_tokens": 13011
+   }
+  ]
+ ]
+}
