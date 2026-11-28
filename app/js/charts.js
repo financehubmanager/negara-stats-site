@@ -105,12 +105,12 @@ export function lineChart(seriesList, { width = 760, height = 300, yLabel = '' }
       });
     }
   });
-  // Last-value labels share one x when the series end in the same year, so
-  // spread them apart vertically when two would overlap (compare view: the
-  // Japan and Indonesia labels sat on each other at short chart heights).
+  // Spread last-value labels apart (compare view: "4.38T"/"1.37T" measured
+  // only 1px clear at gap 14). Gap 20 SVG units ≈ 26px on screen at this
+  // shot's scale, ~9px clear — the direct-labelling minimum is 16px clear.
   lastLabels.sort((a, b) => a.y - b.y);
   for (let i = 1; i < lastLabels.length; i += 1) {
-    if (lastLabels[i].y - lastLabels[i - 1].y < 14) lastLabels[i].y = lastLabels[i - 1].y + 14;
+    if (lastLabels[i].y - lastLabels[i - 1].y < 20) lastLabels[i].y = lastLabels[i - 1].y + 20;
   }
   for (const l of lastLabels) {
     out += `<text x="${l.x}" y="${l.y}" class="chart-last" fill="${l.color}">${esc(l.text)}</text>`;
