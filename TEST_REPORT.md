@@ -1,131 +1,148 @@
-# TEST REPORT — NEGARA v3 · National Statistics Explorer
+# TEST REPORT — NEGARA v4 · National Statistics Explorer
 
-**Tanggal uji:** 28 November 2026, ~05:30–06:00 WIB
-**Tester:** tester independen (subagent), atas persetujuan user 28 Nov 2026 05:19 WIB
-**Bounty:** `best-national-statistics-site-20261126-0539` — "Make the best national statistics site" ($50, 10 x $5)
-**Repo lokal:** `/home/hatch/workspace/makefun/stats-site/` · **Commit yang diuji:** `6ef3dfe`
-**Round 3 cutoff:** 28 Nov 18:39 WIB
+**Tanggal uji:** 28 November 2026, ~22:00–22:30 WIB
+**Tester:** tester independen (subagent)
+**Otorisasi:** "Otomasi penuh make.fun disetujui user 26 Nov 2026 22:22 WIB; user 28 Nov 2026 21:44 WIB memerintahkan 'Jalankan Turkey, Token Radar dan Negara'."
+**Bounty:** `best-national-statistics-site-20261126-0539` — "Make the best national statistics site" ($50, 10 tempat)
+**Repo lokal:** `/home/hatch/workspace/makefun/stats-site/` · **Commit yang diuji:** `2c8ab63` (working tree bersih)
+**Final:** 29 Nov 2026 12:39 WIB (05:39Z)
 
-## Verdict: LAYAK SUBMIT — 0 KRITIS, 0 SEDANG, 5 KECIL
+## Verdict: LAYAK SUBMIT — 0 KRITIS, 0 SEDANG, 4 KECIL (semua warisan/sengaja)
 
-Semua klaim builder diukur ulang sendiri (bukan dipercaya). Tidak ada cacat
-yang membenarkan fixer sebelum cutoff ronde 3.
+Semua klaim builder diukur ulang sendiri (bukan dipercaya). Satu-satunya perubahan
+v4 — jarak label akhir tren compare — terkonfirmasi nyata, terukur di kedua sisi
+(v3 = 1px bersih, v4 = 9px bersih), dan tidak ada satu piksel pun di luar area
+label yang berubah. Tidak ada cacat yang membenarkan fixer sebelum final.
 
-## 1. Uji yang dijalankan sendiri
+## 1. makefun check — dijalankan sendiri (kit NEGARA)
 
-| # | Uji | Perintah / cara | Hasil |
-|---|---|---|---|
-| 1 | `check.mjs` | `node scripts/check.mjs --port 8101` (port default 8092 masih dipakai server game Turkey) | **PASS** — home 30 negara; search "indon" → IDN; tab life beralih; compare picker IDN→DEU update legenda; rankings 30 baris, year 2014 re-rank ($17.61T); 4 shot mode boot tanpa error |
-| 2 | `playtest.mjs` | `node scripts/playtest.mjs --port 8102` | **PASS** — 5 view desktop + phone: 0 console/page error, 0 request eksternal, 0 horizontal overflow, 0 placeholder |
-| 3 | `shoot.mjs` | `node scripts/shoot.mjs --port 8103 --out /tmp/shoot-tester` | **PASS** — cover explorer 236–707; country trend 428–690; compare trend 704; phone explorer 6–763 + selector 149–184; semua shot ≤ 256 KiB. **Shoot ulang byte-identical dengan keempat screenshot commit** (cmp -s: 4/4 IDENTICAL) — screenshot adalah render asli kode yang diuji |
-| 4 | Determinisme | `MAKEFUN_OUTPUT_DIR=/tmp/det-t1` dan `/tmp/det-t2` + `out/` | **PASS** — `diff -r` kosong; dossier sha256 identik di ketiganya: `786cd3bcd3a5be3a704ccf68a44ffe7011a3d2767b009877814f452ea12c427e`; dossier 504.964 byte |
-| 5 | Vendor | `sha256sum vendor/makefun-frontend.ts` vs kit starter | **PASS** — `4c8da1c8e76490b3a847670f49137d3ec23953e3c988fe6a6cb320fce5739240`, identik dengan `best-national-statistics-site-20261126-0539-kit/starter/vendor/makefun-frontend.ts` |
-| 6 | Referensi http | `grep -r "https\?://" app/` | **PASS** — 0 referensi |
-| 7 | Data disentuh? | `git diff a222f81..6ef3dfe -- app/data/wdi.js` | **PASS** — 0 baris (data WDI tidak disentuh) |
-| 8 | First load | gzip-9 atas 9 file first-load (tanpa data) | **PASS** — tepat **18.367 byte** (klaim builder cocok sampai byte); data `wdi.js` via dynamic import 10.090 byte gzip-9; `app/` 10 file |
+Dari `~/workspace/makefun/best-national-statistics-site-20261126-0539-kit/`:
+**4 passed, 1 failed, 15 skipped, 5 dicek saat submission.** Sama persis dengan
+klaim builder dan dengan v3. Satu-satunya failed adalah `transcripts_present` —
+ekspektasi pre-bundle (bundle dibuat parent saat submit). Catatan dari output
+check: kit lokal level 53 vs situs level 63 (hanya catatan, bukan kegagalan;
+kit TIDAK di-download ulang — submit dengan kit lokal selalu berhasil).
+Catatan port: port default 8092 sedang dipakai server Turkey
+(`node serve.ts --port 8092`, pid 13782, cwd turkey-run-game) — check tetap
+jalan dan lolos tanpa tabrakan; tidak ada port yang saya ubah untuk check kit.
 
-## 2. Verifikasi aritmetika movers (dihitung ulang dari `app/data/wdi.js`)
+## 2. Determinisme + integritas — diukur sendiri
 
-Dihitung sendiri dari seri GDP 2014→2023 (30 negara, `(2023−2014)/2014`):
+| Uji | Hasil |
+|---|---|
+| `main.ts` 2× (`/tmp/det-t1` vs `/tmp/det-t2` + `out/`) | **IDENTICAL** — ketiganya sha256 `92ad693db70be71d94aeb2bce9bd11fc7accd33a237f56815dc261cfef6de5c8`, **505.011 byte** — sama persis dengan klaim builder |
+| `git diff 6ef3dfe -- app/data/wdi.js` | **0 baris** — data tidak disentuh |
+| `vendor/makefun-frontend.ts` | sha256 `4c8da1c8…` = kit starter (`starter/vendor/makefun-frontend.ts`) — **tidak diubah** |
+| `grep http://\|https://` di `app/` | **0** — tidak ada referensi eksternal |
+| `git diff 6ef3dfe -- app/js/charts.js` | Hanya gap 14 → 20 + komentar dokumentasi (4 baris berubah) — sesuai klaim |
+| First load (gzip-9, 9 file, tanpa data — diukur sendiri) | **18.391 byte** — sama persis dengan klaim builder. Baseline v3 menurut pengukuran saya 18.371 byte (builder menulis 18.367 — selisih 4 byte karena metode gzip, bukan cacat; lihat Observasi) |
 
-| Peringkat | Negara | Hitung ulang | Klaim builder |
-|---|---|---|---|
-| 1 | Vietnam | **+85,8%** (0,23T → 0,43T) | +85,8% ✓ |
-| 2 | India | **+71,7%** (2,04T → 3,50T) | +71,7% ✓ |
-| 3 | China | **+71,2%** (10,67T → 18,27T) | +71,2% ✓ |
-| 8 | Indonesia | **+53,9%** (0,89T → 1,37T), peringkat **8/30** | +53,9%, 8/30 ✓ |
+## 3. Re-shoot independen — screenshot = hasil kode, byte-identik
 
-Spot-check lain: USA 2023 $27,81T ✓, CHN 2023 $18,27T ✓, IDN 2023 $1,37T ✓.
-Semua angka di baris insight benar dari data, bukan dikarang.
+`scripts/shoot.mjs` dijalankan sendiri di repo (`--port 8113 --out /tmp/negara-v4-shoot-out`):
+**SHOOT PASSED; keempat sha256 IDENTIK dengan yang di-commit** (cover
+`0fbf4d94…`, country `55f1949f…`, compare `546fbf04…`, phone `deeb8d5d…`).
+Perbandingan ke v3 (commit `6ef3dfe`): **1-cover, 2-country, 4-phone
+byte-identical dengan v3; hanya 3-compare.jpg berubah** (`c0376e45…` → `546fbf04…`).
+Screenshot yang diserahkan adalah render asli kode v4, bukan gambar lama.
 
-## 3. Screenshot — dilihat langsung keempatnya
+## 4. Pixel-diff v3 vs v4 pada 3-compare.jpg — perubahan terkurung di label
 
-**1-cover.jpg (1280×720) — BAGUS, klaim inti terkonfirmasi.**
-Top 10 kini benar-benar batang: peringkat 3–10 terbaca sebagai batang,
-bukan stub. Batang peringkat 10 (Rusia $2,05T) ~27% dari batang pemimpin
-(linear 7,4% → √ 27,2% — cocok dengan hitungan, dan terlihat di gambar).
-Baris insight "Fastest GDP growth, 2014–2023: Vietnam +85.8% · India
-+71.7% · China +71.2%" legibel. Hero 4 label satu baris
-("combined GDP 2023", "population 2023", "life expectancy",
-"countries covered"). Baris sumber di bawah explorer memuat catatan jujur
-"bars use a square-root scale so smaller economies stay visible".
-Grafik "Top 5 · GDP then and now": tick 30.00T / 15.00T / 5.00T / 0
-bersih, tidak bertumpuk; pasangan batang 2014/2023 + label nilai persis
-terbaca. Grafik garis US 2014–2023 dengan label akhir 27.81T.
+Perbandingan piksel-per-piksel (PIL, ambang >30) antara `3-compare.jpg` v3 dan v4:
+**satu-satunya area yang berubah adalah kotak (1023, 623)–(1073, 657)** — 512 piksel
+berubah, tepat di area label akhir tren. Garis, titik, batang, picker, legenda,
+judul, dan semua elemen lain: **0 piksel berubah**. Klaim builder "tidak ada
+elemen lain yang bergeser" terkonfirmasi secara piksel, bukan sekadar dilihat.
 
-**2-country.jpg — BAGUS, trade-off benar.**
-Grafik tren Indonesia 800B→1,37T (2014–2023) SEPENUHNYA dalam frame
-(428–690 terukur), lengkap dengan tab indikator dan label akhir "1.37T".
-Ini perbaikan nyata dari v2 yang grafiknya sepenuhnya di bawah fold.
-Trade-off terkonfirmasi: 6 kartu stat tidak masuk frame (mulai ~717).
-Keputusan ini BENAR untuk kriteria #1 — shot membuktikan halaman profil +
-grafik yang bekerja; kartu stat tetap terbukti bekerja oleh check.mjs +
-playtest (bukan klaim kosong).
+## 5. Probe posisi label — diukur sendiri di kedua versi
 
-**3-compare.jpg — BAGUS.**
-Batang "Latest value" Indonesia 1.37T kini batang nyata ~22% dari batang
-AS (linear 4,9% → √ 22,2% — cocok), bukan garis datar seperti v2. Tick
-30.00T / 15.00T / 5.00T / 0 bersih. Picker 4 negara + legenda + 2 grafik
-terbaca. Label akhir tren "4.38T" (Jepang) dan "1.37T" (Indonesia)
-berdekatan di ujung kanan tapi terbaca, tidak saling menimpa (KECIL-2).
+Probe headless (Playwright, viewport 1280×720, `?shot=compare`, `getBoundingClientRect`
+pada `text.chart-last`; 0 console error di kedua versi):
 
-**4-phone.jpg (390×844) — BAGUS.**
-"United Kingdom" UTUH, tanpa elipsis — klaim terkonfirmasi di gambar.
-Nilai "$27.81T · 2023" dkk. satu baris. Top 10 + 2 grafik penuh dalam
-frame; tanpa overflow. Baris insight movers disembunyikan di HP
-(`display:none` ≤760px) — keputusan responsif yang dicatat jujur; shot
-phone tetap lengkap tanpa baris itu (KECIL-4).
+| Label | v3 (diukur sendiri, worktree `6ef3dfe`) | v4 (diukur sendiri) |
+|---|---|---|
+| "4.38T" | y 614–631 | y 614–631 (tidak bergerak) |
+| "1.37T" | y 632–649 | y 640–657 (turun 8px) |
+| **Jarak bersih** | **1 px** (632 − 631) | **9 px** (640 − 631) |
 
-## 4. Kejujuran skala √ (baca kode, bukan klaim)
+Posisi lain yang diukur builder terkonfirmasi identik: trend 515–704, source
+716–735 di kedua versi. Klaim "1px → 9px" terkonfirmasi penuh, diukur di kedua
+sisi — bukan hanya dipercaya dari BUILD_REPORT.md.
 
-`barScale` di `app/js/charts.js:32-39`: √ dipakai hanya bila nilai
-terkecil < 15% dari terbesar dan tidak ada nilai ≤ 0. Label nilai memakai
-angka persis (`display`/fmtCompact nilai asli), bukan nilai transformasi.
-Di `groupedBars`, tick diposisikan di tempat hasil transformasi nilai
-aslinya (kode + komentar di baris 159–161), dengan filter tick ≥16px dan
-baseline + tick teratas selalu dipertahankan. Grafik tetap jujur; catatan
-skala tampil kondisional di baris sumber (explorer cover + compare
-`sourceLine`). Tidak ada penipuan visual.
+## 6. Screenshot — dilihat langsung keempatnya
 
-## 5. Skor mandiri per kriteria brief (1–5)
+| File | Yang terlihat (pengamatan sendiri) |
+|---|---|
+| `1-cover.jpg` (1280×720, 118.247 B) | Byte-identical dengan v3. Top-10 dengan skala sqrt (US $27,81T … Rusia $2,05T, semua terbaca), tren US, Top-5 then-and-now, insight "Fastest GDP growth, 2014–2023: Vietnam +85.8% · India +71.7% · China +71.2%", source line + catatan skala √ terlihat. |
+| `2-country.jpg` (1280×720, 61.695 B) | Byte-identical dengan v3. Tren GDP Indonesia 2014–2023 penuh dalam frame, label akhir "1.37T" jelas, semua pill indikator terlihat. Kartu stat di bawah fold (KECIL-1, sengaja). |
+| `3-compare.jpg` (1280×720, 77.310 B) | Label akhir tren **"4.38T" dan "1.37T" kini jelas terpisah** dengan ruang putih di antaranya — tidak lagi hampir menempel. Batang Latest value (1.37T / 27.81T / 18.27T / 4.38T) utuh dengan skala sqrt; garis + titik keempat seri, keempat picker, legenda warna, dan judul seksi tidak berubah. |
+| `4-phone.jpg` (390×844, 56.135 B) | Byte-identical dengan v3. Top-10 lengkap ("United Kingdom" utuh), tren US, Top-5, source line + catatan √ terlihat. Label kecil/padat (KECIL-3) dan movers tersembunyi (KECIL-4) seperti di v3. |
 
-| # | Kriteria | Skor | Alasan |
-|---|---|---|---|
-| 1 | Working site shown | **4** | Semua shot halaman nyata yang bekerja; batang 3–10 kini membawa informasi visual; tren country penuh dalam frame. Kurang 1: kartu stat country di bawah fold di shot |
-| 2 | Content & usefulness | **4** | Movers = jawaban yang bisa dipakai bertindak, terverifikasi exact; tiap angka bersumber + bertahun; skala diungkap jujur. Kurang 1: movers disembunyikan di HP; kartu stat tak terlihat di shot country |
-| 3 | Ease of use | **4** | Nav/search/picker/tab/year selector terbukti bekerja (check.mjs); phone tanpa overflow; "United Kingdom" utuh. Kurang 1: label nilai "then and now" + label sumbu-y grafik garis kecil/padat di 390px |
-| 4 | Look & originality | **4** | Identitas Meridian Atlas (parchment/pinus/vermilion/emas + motif kontur) koheren di keempat shot; orisinal, tanpa salinan |
-| 5 | Speed & structure | **5** | First load 18.367 B gzip, tanpa framework, satu file satu tugas, data via dynamic import — sangat ringan |
+## 7. check.mjs + playtest.mjs — dijalankan sendiri
 
-**v3 tidak lebih jelek dari v2 di kriteria mana pun; #1 dan #2 naik
-nyata karena grafik kini membawa informasi visual di contact sheet.**
+- `scripts/check.mjs --port 8111`: **CHECK PASSED** (cover/country/compare/phone
+  load; 30 negara; rendered 2261/3084/3412).
+- `scripts/playtest.mjs --port 8112`: **PLAYTEST PASSED** (semua view: compare,
+  rankings, about, phone-home — overflowX=false, placeholder=false; 0 console/
+  page error, 0 request eksternal — dari output playtest).
 
-## 6. Cacat (semua KECIL — jangan perbaiki sebelum cutoff 18:39 WIB)
+## 8. Penilaian terhadap brief juri (kriteria berurut, §2)
 
-- **KECIL-1 (trade-off, benar):** 6 kartu stat country di bawah fold
-  shot (~717). Sengaja, demi grafik tren penuh. Jangan "diperbaiki" —
-  mengembalikan kartu berarti mengorbankan grafik.
-- **KECIL-2 (baru, kosmetik):** label akhir tren compare "4.38T" dan
-  "1.37T" berdekatan di ujung kanan. Terbaca, tidak menimpa.
-- **KECIL-3 (warisan):** label nilai "then and now" + label sumbu-y
-  grafik garis kecil/padat di shot phone 390px. Inheren di ukuran itu;
-  batang + nama negara membawa pesan.
-- **KECIL-4 (keputusan responsif):** baris insight movers
-  disembunyikan di HP. Shot phone lengkap tanpanya.
-- **KECIL-5 (observasi):** catatan skala √ di view compare ada di
-  halaman (`sourceLine`, baris 255) tapi di bawah fold shot (tren
-  berakhir 704); cover membawa pengungkapan yang sama secara
-  terlihat. Bukan cacat kejujuran — nilai batang tetap persis.
+| # | Kriteria | v3 | v4 | Alasan |
+|---|---|---|---|---|
+| 1 | Working site, shown | 4 | 4 | Semua shot halaman nyata yang bekerja; hanya jarak label di shot compare yang membaik |
+| 2 | Content & usefulness | 4 | 4 | Data 0 baris berubah; tiap angka bersumber + bertahun; movers exact |
+| 3 | Ease of use | 4 | 4 | Label akhir tren kini tidak hampir menempel — perbaikan keterbacaan kecil; HP tidak berubah |
+| 4 | Look & originality | 4 | 4 | Identitas Meridian Atlas utuh; 3 dari 4 shot byte-identical dengan v3 |
+| 5 | Speed & structure | 5 | 5 | First load 18.391 B (+20–24 byte dari komentar), tanpa framework, satu tugas per file |
 
-## 7. Tidak diuji
+**v4 tidak lebih jelek dari v3 di kriteria mana pun.** Perbaikan satu-satunya
+adalah keterbacaan label di shot compare — sesuai ekspektasi builder yang jujur:
+perubahan ini terlalu kecil untuk menggerakkan win rate secara material, tapi
+menghilangkan satu-satunya cacat yang jelas bisa diperbaiki tanpa risiko.
 
-Bundle `makefun check --transcripts` + submit (tugas parent); penilaian
-juri sesungguhnya. `makefun check` tanpa transkrip dari builder: 4 passed /
-1 failed (`transcripts_present`, ekspektasi pre-bundle) / 15 skipped /
-5 at submission — tidak diulang karena hasilnya sama dan bukan tugas tester.
+## Cacat (semua KECIL, warisan/sengaja — tidak ada yang membenarkan fixer)
+
+- **KECIL-1 (sengaja, diwarisi v3):** 6 kartu stat country di bawah fold shot.
+  Trade-off yang benar (tester v3: "keputusan ini BENAR untuk kriteria #1") —
+  mengembalikannya mengorbankan grafik tren Indonesia yang penuh dalam frame.
+- **KECIL-3 (diwarisi v3):** label nilai "then and now" + label sumbu-y grafik
+  garis kecil/padat di shot phone 390px. Inheren pada skala viewBox SVG.
+- **KECIL-4 (keputusan responsif, diwarisi v3):** baris insight movers
+  disembunyikan di HP.
+- **KECIL-5 (dilewati sadar, diwarisi v3):** catatan skala √ di view compare di
+  bawah fold shot (source line y 716–735, viewport 720). Pengungkapan yang sama
+  terlihat di cover (frame besar yang dibaca juri); shot compare di contact
+  sheet hanya sel kecil 140px tempat baris sumber 12px tidak terbaca. Alasan
+  builder untuk melewatinya (setiap rute menggesernya menyentuh elemen pemenang)
+  saya terima — manfaat ~nol, risiko nyata.
+
+**KECIL-2 (v3) — TERATASI di v4:** label "4.38T"/"1.37T" kini 9px bersih
+(diukur sendiri di kedua versi + pixel-diff mengonfirmasi tidak ada yang lain
+bergerak).
+
+## Observasi (bukan cacat)
+
+- Baseline first-load v3: builder menulis 18.367 byte, pengukuran saya (gzip
+  Python, mtime=0) memberi 18.371 byte — selisih 4 byte karena metode gzip
+  (header filename/mtime pada `gzip -c` shell memberi +30 byte pada charts.js
+  saja). Angka v4 builder (18.391) terkonfirmasi persis dengan metode saya.
+  Tidak berpengaruh pada kriteria #5.
+- Kit lokal level 53 vs situs level 63 (catatan check, seperti biasa) — tidak
+  menghambat check; kit TIDAK di-download ulang.
+
+## Tidak diuji
+
+Sim-judge (gerbang parent — WAJIB sebelum submit per perintah user 28 Nov
+21:44 WIB), bundle `makefun check --transcripts` + push + submit (tugas parent);
+penilaian juri sesungguhnya.
 
 ## Rekomendasi
 
-**Submit apa adanya.** Tidak ada cacat KRITIS/SEDANG. Kelima KECIL di atas
-tidak membenarkan fixer sebelum cutoff ronde 3 (18:39 WIB) — risikonya
-(grafik keluar frame, determinisme pecah) lebih besar dari manfaatnya.
+Submit apa adanya — tidak ada cacat yang membenarkan fixer sebelum final
+(29 Nov 12:39 WIB). Langkah berikut tetap milik parent: sim-judge v4 vs v3,
+push (via PAT — diff hanya charts.js + 3-compare.jpg + laporan), bundle, submit.
+Safety net bila v4 terlihat lebih jelek: `makefun final
+best-national-statistics-site-20261126-0539
+01a21f27-3e29-765c-bf58-b392a173b185` dapat memilih v3 sebagai final selama entry
+masih dibuka.
